@@ -1,719 +1,702 @@
-<!DOCTYPE html PUBLIC "-//W3C//DTD HTML 4.01//EN" "http://www.w3.org/TR/html4/strict.dtd">
-<html>
+<!DOCTYPE html>
+<html lang="ja">
 <head>
-  <meta http-equiv="Content-Type" content="text/html; charset=utf-8">
-  <meta http-equiv="Content-Style-Type" content="text/css">
-  <title></title>
-  <meta name="Generator" content="Cocoa HTML Writer">
-  <meta name="CocoaVersion" content="2487.5">
-  <style type="text/css">
-    p.p1 {margin: 0.0px 0.0px 0.0px 0.0px; font: 13.0px Courier; -webkit-text-stroke: #000000}
-    p.p2 {margin: 0.0px 0.0px 0.0px 0.0px; font: 13.0px Courier; -webkit-text-stroke: #000000; min-height: 16.0px}
-    span.s1 {font-kerning: none}
-  </style>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="default">
+    <meta name="apple-mobile-web-app-title" content="My予算">
+    <title>Daily Budget Manager</title>
+    <style>
+        :root {
+            --primary: #20c997; /* 落ち着いたグリーン */
+            --primary-dark: #17a078;
+            --danger: #ff6b6b;
+            --bg-color: #f2f2f7;
+            --card-bg: #ffffff;
+            --text-main: #1c1c1e;
+            --text-sub: #8e8e93;
+            --border: #e5e5ea;
+            --safe-top: env(safe-area-inset-top);
+            --safe-bottom: env(safe-area-inset-bottom);
+        }
+
+        * {
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+            font-family: -apple-system, BlinkMacSystemFont, "Helvetica Neue", "Hiragino Sans", "Hiragino Kaku Gothic ProN", Arial, sans-serif;
+        }
+
+        body {
+            margin: 0;
+            padding: 0;
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden; /* スクロールは内部コンテナで行う */
+        }
+
+        /* ヘッダーエリア */
+        header {
+            padding-top: calc(var(--safe-top) + 16px);
+            padding-bottom: 20px;
+            padding-left: 20px;
+            padding-right: 20px;
+            background: var(--card-bg);
+            border-bottom-left-radius: 24px;
+            border-bottom-right-radius: 24px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+            z-index: 10;
+        }
+
+        .date-display {
+            font-size: 14px;
+            color: var(--text-sub);
+            font-weight: 600;
+            margin-bottom: 4px;
+        }
+
+        .budget-card {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-end;
+        }
+
+        .budget-info h1 {
+            margin: 0;
+            font-size: 32px;
+            font-weight: 800;
+            letter-spacing: -0.5px;
+        }
+
+        .budget-label {
+            font-size: 12px;
+            color: var(--text-sub);
+            display: block;
+        }
+
+        .status-badge {
+            font-size: 13px;
+            padding: 4px 12px;
+            border-radius: 20px;
+            background: #f0f0f0;
+            font-weight: 600;
+        }
+
+        .status-positive { color: var(--primary); background: rgba(32, 201, 151, 0.1); }
+        .status-negative { color: var(--danger); background: rgba(255, 107, 107, 0.1); }
+
+        /* メインスクロールエリア */
+        main {
+            flex: 1;
+            overflow-y: auto;
+            padding: 20px;
+            padding-bottom: calc(var(--safe-bottom) + 80px); /* フッター分空ける */
+            -webkit-overflow-scrolling: touch;
+        }
+
+        /* 入力カード */
+        .card {
+            background: var(--card-bg);
+            border-radius: 20px;
+            padding: 24px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.03);
+        }
+
+        .input-group {
+            margin-bottom: 16px;
+        }
+
+        .input-group label {
+            display: block;
+            font-size: 14px;
+            font-weight: 600;
+            margin-bottom: 8px;
+            color: var(--text-sub);
+        }
+
+        input[type="number"] {
+            width: 100%;
+            font-size: 28px;
+            padding: 12px;
+            border: none;
+            border-bottom: 2px solid var(--border);
+            border-radius: 0;
+            outline: none;
+            background: transparent;
+            font-weight: bold;
+            text-align: center;
+        }
+
+        input[type="number"]:focus {
+            border-color: var(--primary);
+        }
+
+        .btn-primary {
+            width: 100%;
+            background-color: var(--primary);
+            color: white;
+            font-size: 18px;
+            font-weight: bold;
+            padding: 16px;
+            border: none;
+            border-radius: 16px;
+            cursor: pointer;
+            transition: transform 0.1s;
+        }
+
+        .btn-primary:active {
+            transform: scale(0.98);
+            background-color: var(--primary-dark);
+        }
+
+        /* 統計情報 */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 16px;
+            margin-bottom: 24px;
+        }
+
+        .stat-item {
+            background: var(--card-bg);
+            padding: 16px;
+            border-radius: 16px;
+            text-align: center;
+        }
+
+        .stat-label {
+            font-size: 12px;
+            color: var(--text-sub);
+        }
+
+        .stat-value {
+            font-size: 18px;
+            font-weight: 700;
+            margin-top: 4px;
+        }
+
+        /* グラフ */
+        .graph-container {
+            height: 150px;
+            display: flex;
+            align-items: flex-end;
+            justify-content: space-between;
+            padding-top: 20px;
+        }
+
+        .bar-group {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            width: 100%;
+        }
+
+        .bar {
+            width: 8px;
+            background: #e5e5ea;
+            border-radius: 4px;
+            transition: height 0.5s ease;
+        }
+
+        .bar.today {
+            background: var(--primary);
+        }
+
+        .bar-label {
+            font-size: 10px;
+            color: var(--text-sub);
+            margin-top: 6px;
+        }
+
+        /* カレンダーセクション */
+        .calendar-section {
+            margin-top: 30px;
+        }
+        .section-title {
+            font-size: 18px;
+            font-weight: 700;
+            margin-bottom: 16px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .calendar-grid {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            gap: 8px;
+            margin-bottom: 20px;
+        }
+
+        .cal-day-header {
+            text-align: center;
+            font-size: 11px;
+            color: var(--text-sub);
+            font-weight: 600;
+        }
+
+        .cal-day {
+            aspect-ratio: 1;
+            background: var(--card-bg);
+            border-radius: 10px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            font-size: 14px;
+            font-weight: 600;
+            position: relative;
+            cursor: pointer;
+            box-shadow: 0 1px 2px rgba(0,0,0,0.05);
+        }
+        
+        .cal-day.today {
+            border: 2px solid var(--primary);
+            color: var(--primary);
+        }
+
+        .cal-day.has-custom-budget::after {
+            content: '';
+            position: absolute;
+            bottom: 4px;
+            width: 4px;
+            height: 4px;
+            background: var(--primary);
+            border-radius: 50%;
+        }
+
+        .cal-budget-val {
+            font-size: 8px;
+            color: var(--text-sub);
+            font-weight: normal;
+            margin-top: 2px;
+        }
+
+        /* リセットボタン */
+        .btn-reset {
+            background: transparent;
+            border: 1px solid var(--danger);
+            color: var(--danger);
+            width: 100%;
+            padding: 12px;
+            border-radius: 12px;
+            font-size: 14px;
+            font-weight: 600;
+            margin-top: 40px;
+        }
+
+        /* モーダル */
+        .modal-overlay {
+            position: fixed;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background: rgba(0,0,0,0.5);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 100;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.2s;
+        }
+
+        .modal-overlay.active {
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+        .modal {
+            background: var(--card-bg);
+            width: 85%;
+            max-width: 320px;
+            padding: 24px;
+            border-radius: 24px;
+            text-align: center;
+            transform: scale(0.9);
+            transition: transform 0.2s;
+        }
+
+        .modal-overlay.active .modal {
+            transform: scale(1);
+        }
+
+        .modal h3 {
+            margin: 0 0 16px 0;
+            font-size: 18px;
+        }
+
+        .modal-btns {
+            display: flex;
+            gap: 12px;
+            margin-top: 20px;
+        }
+
+        .modal-btn {
+            flex: 1;
+            padding: 12px;
+            border-radius: 12px;
+            border: none;
+            font-weight: 600;
+            font-size: 14px;
+        }
+
+        .btn-cancel { background: #f2f2f7; color: var(--text-main); }
+        .btn-save { background: var(--primary); color: white; }
+
+    </style>
 </head>
 <body>
-<p class="p1"><span class="s1">&lt;!DOCTYPE html&gt;</span></p>
-<p class="p1"><span class="s1">&lt;html lang="ja"&gt;</span></p>
-<p class="p1"><span class="s1">&lt;head&gt;</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">    </span>&lt;meta charset="UTF-8"&gt;</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">    </span>&lt;meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover"&gt;</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">    </span>&lt;meta name="apple-mobile-web-app-capable" content="yes"&gt;</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">    </span>&lt;meta name="apple-mobile-web-app-status-bar-style" content="default"&gt;</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">    </span>&lt;meta name="apple-mobile-web-app-title" content="My予算"&gt;</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">    </span>&lt;title&gt;Daily Budget Manager&lt;/title&gt;</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">    </span>&lt;style&gt;</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">        </span>:root {</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">            </span>--primary: #20c997; /* 落ち着いたグリーン */</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">            </span>--primary-dark: #17a078;</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">            </span>--danger: #ff6b6b;</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">            </span>--bg-color: #f2f2f7;</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">            </span>--card-bg: #ffffff;</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">            </span>--text-main: #1c1c1e;</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">            </span>--text-sub: #8e8e93;</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">            </span>--border: #e5e5ea;</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">            </span>--safe-top: env(safe-area-inset-top);</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">            </span>--safe-bottom: env(safe-area-inset-bottom);</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">        </span>}</span></p>
-<p class="p2"><span class="s1"></span><br></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">        </span>* {</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">            </span>box-sizing: border-box;</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">            </span>-webkit-tap-highlight-color: transparent;</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">            </span>font-family: -apple-system, BlinkMacSystemFont, "Helvetica Neue", "Hiragino Sans", "Hiragino Kaku Gothic ProN", Arial, sans-serif;</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">        </span>}</span></p>
-<p class="p2"><span class="s1"></span><br></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">        </span>body {</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">            </span>margin: 0;</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">            </span>padding: 0;</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">            </span>background-color: var(--bg-color);</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">            </span>color: var(--text-main);</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">            </span>height: 100vh;</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">            </span>display: flex;</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">            </span>flex-direction: column;</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">            </span>overflow: hidden; /* スクロールは内部コンテナで行う */</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">        </span>}</span></p>
-<p class="p2"><span class="s1"></span><br></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">        </span>/* ヘッダーエリア */</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">        </span>header {</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">            </span>padding-top: calc(var(--safe-top) + 16px);</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">            </span>padding-bottom: 20px;</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">            </span>padding-left: 20px;</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">            </span>padding-right: 20px;</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">            </span>background: var(--card-bg);</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">            </span>border-bottom-left-radius: 24px;</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">            </span>border-bottom-right-radius: 24px;</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">            </span>box-shadow: 0 4px 12px rgba(0,0,0,0.05);</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">            </span>z-index: 10;</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">        </span>}</span></p>
-<p class="p2"><span class="s1"></span><br></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">        </span>.date-display {</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">            </span>font-size: 14px;</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">            </span>color: var(--text-sub);</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">            </span>font-weight: 600;</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">            </span>margin-bottom: 4px;</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">        </span>}</span></p>
-<p class="p2"><span class="s1"></span><br></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">        </span>.budget-card {</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">            </span>display: flex;</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">            </span>justify-content: space-between;</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">            </span>align-items: flex-end;</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">        </span>}</span></p>
-<p class="p2"><span class="s1"></span><br></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">        </span>.budget-info h1 {</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">            </span>margin: 0;</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">            </span>font-size: 32px;</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">            </span>font-weight: 800;</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">            </span>letter-spacing: -0.5px;</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">        </span>}</span></p>
-<p class="p2"><span class="s1"></span><br></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">        </span>.budget-label {</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">            </span>font-size: 12px;</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">            </span>color: var(--text-sub);</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">            </span>display: block;</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">        </span>}</span></p>
-<p class="p2"><span class="s1"></span><br></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">        </span>.status-badge {</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">            </span>font-size: 13px;</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">            </span>padding: 4px 12px;</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">            </span>border-radius: 20px;</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">            </span>background: #f0f0f0;</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">            </span>font-weight: 600;</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">        </span>}</span></p>
-<p class="p2"><span class="s1"></span><br></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">        </span>.status-positive { color: var(--primary); background: rgba(32, 201, 151, 0.1); }</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">        </span>.status-negative { color: var(--danger); background: rgba(255, 107, 107, 0.1); }</span></p>
-<p class="p2"><span class="s1"></span><br></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">        </span>/* メインスクロールエリア */</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">        </span>main {</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">            </span>flex: 1;</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">            </span>overflow-y: auto;</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">            </span>padding: 20px;</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">            </span>padding-bottom: calc(var(--safe-bottom) + 80px); /* フッター分空ける */</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">            </span>-webkit-overflow-scrolling: touch;</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">        </span>}</span></p>
-<p class="p2"><span class="s1"></span><br></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">        </span>/* 入力カード */</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">        </span>.card {</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">            </span>background: var(--card-bg);</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">            </span>border-radius: 20px;</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">            </span>padding: 24px;</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">            </span>margin-bottom: 20px;</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">            </span>box-shadow: 0 2px 8px rgba(0,0,0,0.03);</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">        </span>}</span></p>
-<p class="p2"><span class="s1"></span><br></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">        </span>.input-group {</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">            </span>margin-bottom: 16px;</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">        </span>}</span></p>
-<p class="p2"><span class="s1"></span><br></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">        </span>.input-group label {</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">            </span>display: block;</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">            </span>font-size: 14px;</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">            </span>font-weight: 600;</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">            </span>margin-bottom: 8px;</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">            </span>color: var(--text-sub);</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">        </span>}</span></p>
-<p class="p2"><span class="s1"></span><br></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">        </span>input[type="number"] {</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">            </span>width: 100%;</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">            </span>font-size: 28px;</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">            </span>padding: 12px;</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">            </span>border: none;</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">            </span>border-bottom: 2px solid var(--border);</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">            </span>border-radius: 0;</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">            </span>outline: none;</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">            </span>background: transparent;</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">            </span>font-weight: bold;</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">            </span>text-align: center;</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">        </span>}</span></p>
-<p class="p2"><span class="s1"></span><br></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">        </span>input[type="number"]:focus {</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">            </span>border-color: var(--primary);</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">        </span>}</span></p>
-<p class="p2"><span class="s1"></span><br></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">        </span>.btn-primary {</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">            </span>width: 100%;</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">            </span>background-color: var(--primary);</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">            </span>color: white;</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">            </span>font-size: 18px;</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">            </span>font-weight: bold;</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">            </span>padding: 16px;</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">            </span>border: none;</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">            </span>border-radius: 16px;</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">            </span>cursor: pointer;</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">            </span>transition: transform 0.1s;</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">        </span>}</span></p>
-<p class="p2"><span class="s1"></span><br></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">        </span>.btn-primary:active {</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">            </span>transform: scale(0.98);</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">            </span>background-color: var(--primary-dark);</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">        </span>}</span></p>
-<p class="p2"><span class="s1"></span><br></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">        </span>/* 統計情報 */</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">        </span>.stats-grid {</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">            </span>display: grid;</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">            </span>grid-template-columns: 1fr 1fr;</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">            </span>gap: 16px;</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">            </span>margin-bottom: 24px;</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">        </span>}</span></p>
-<p class="p2"><span class="s1"></span><br></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">        </span>.stat-item {</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">            </span>background: var(--card-bg);</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">            </span>padding: 16px;</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">            </span>border-radius: 16px;</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">            </span>text-align: center;</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">        </span>}</span></p>
-<p class="p2"><span class="s1"></span><br></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">        </span>.stat-label {</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">            </span>font-size: 12px;</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">            </span>color: var(--text-sub);</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">        </span>}</span></p>
-<p class="p2"><span class="s1"></span><br></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">        </span>.stat-value {</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">            </span>font-size: 18px;</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">            </span>font-weight: 700;</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">            </span>margin-top: 4px;</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">        </span>}</span></p>
-<p class="p2"><span class="s1"></span><br></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">        </span>/* グラフ */</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">        </span>.graph-container {</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">            </span>height: 150px;</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">            </span>display: flex;</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">            </span>align-items: flex-end;</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">            </span>justify-content: space-between;</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">            </span>padding-top: 20px;</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">        </span>}</span></p>
-<p class="p2"><span class="s1"></span><br></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">        </span>.bar-group {</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">            </span>display: flex;</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">            </span>flex-direction: column;</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">            </span>align-items: center;</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">            </span>width: 100%;</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">        </span>}</span></p>
-<p class="p2"><span class="s1"></span><br></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">        </span>.bar {</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">            </span>width: 8px;</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">            </span>background: #e5e5ea;</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">            </span>border-radius: 4px;</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">            </span>transition: height 0.5s ease;</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">        </span>}</span></p>
-<p class="p2"><span class="s1"></span><br></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">        </span>.bar.today {</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">            </span>background: var(--primary);</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">        </span>}</span></p>
-<p class="p2"><span class="s1"></span><br></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">        </span>.bar-label {</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">            </span>font-size: 10px;</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">            </span>color: var(--text-sub);</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">            </span>margin-top: 6px;</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">        </span>}</span></p>
-<p class="p2"><span class="s1"></span><br></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">        </span>/* カレンダーセクション */</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">        </span>.calendar-section {</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">            </span>margin-top: 30px;</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">        </span>}</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">        </span>.section-title {</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">            </span>font-size: 18px;</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">            </span>font-weight: 700;</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">            </span>margin-bottom: 16px;</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">            </span>display: flex;</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">            </span>justify-content: space-between;</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">            </span>align-items: center;</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">        </span>}</span></p>
-<p class="p2"><span class="s1"></span><br></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">        </span>.calendar-grid {</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">            </span>display: grid;</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">            </span>grid-template-columns: repeat(7, 1fr);</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">            </span>gap: 8px;</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">            </span>margin-bottom: 20px;</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">        </span>}</span></p>
-<p class="p2"><span class="s1"></span><br></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">        </span>.cal-day-header {</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">            </span>text-align: center;</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">            </span>font-size: 11px;</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">            </span>color: var(--text-sub);</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">            </span>font-weight: 600;</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">        </span>}</span></p>
-<p class="p2"><span class="s1"></span><br></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">        </span>.cal-day {</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">            </span>aspect-ratio: 1;</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">            </span>background: var(--card-bg);</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">            </span>border-radius: 10px;</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">            </span>display: flex;</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">            </span>flex-direction: column;</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">            </span>justify-content: center;</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">            </span>align-items: center;</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">            </span>font-size: 14px;</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">            </span>font-weight: 600;</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">            </span>position: relative;</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">            </span>cursor: pointer;</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">            </span>box-shadow: 0 1px 2px rgba(0,0,0,0.05);</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">        </span>}</span></p>
-<p class="p2"><span class="s1"><span class="Apple-converted-space">        </span></span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">        </span>.cal-day.today {</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">            </span>border: 2px solid var(--primary);</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">            </span>color: var(--primary);</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">        </span>}</span></p>
-<p class="p2"><span class="s1"></span><br></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">        </span>.cal-day.has-custom-budget::after {</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">            </span>content: '';</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">            </span>position: absolute;</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">            </span>bottom: 4px;</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">            </span>width: 4px;</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">            </span>height: 4px;</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">            </span>background: var(--primary);</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">            </span>border-radius: 50%;</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">        </span>}</span></p>
-<p class="p2"><span class="s1"></span><br></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">        </span>.cal-budget-val {</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">            </span>font-size: 8px;</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">            </span>color: var(--text-sub);</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">            </span>font-weight: normal;</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">            </span>margin-top: 2px;</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">        </span>}</span></p>
-<p class="p2"><span class="s1"></span><br></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">        </span>/* リセットボタン */</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">        </span>.btn-reset {</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">            </span>background: transparent;</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">            </span>border: 1px solid var(--danger);</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">            </span>color: var(--danger);</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">            </span>width: 100%;</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">            </span>padding: 12px;</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">            </span>border-radius: 12px;</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">            </span>font-size: 14px;</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">            </span>font-weight: 600;</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">            </span>margin-top: 40px;</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">        </span>}</span></p>
-<p class="p2"><span class="s1"></span><br></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">        </span>/* モーダル */</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">        </span>.modal-overlay {</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">            </span>position: fixed;</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">            </span>top: 0; left: 0; right: 0; bottom: 0;</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">            </span>background: rgba(0,0,0,0.5);</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">            </span>display: flex;</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">            </span>justify-content: center;</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">            </span>align-items: center;</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">            </span>z-index: 100;</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">            </span>opacity: 0;</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">            </span>pointer-events: none;</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">            </span>transition: opacity 0.2s;</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">        </span>}</span></p>
-<p class="p2"><span class="s1"></span><br></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">        </span>.modal-overlay.active {</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">            </span>opacity: 1;</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">            </span>pointer-events: auto;</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">        </span>}</span></p>
-<p class="p2"><span class="s1"></span><br></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">        </span>.modal {</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">            </span>background: var(--card-bg);</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">            </span>width: 85%;</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">            </span>max-width: 320px;</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">            </span>padding: 24px;</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">            </span>border-radius: 24px;</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">            </span>text-align: center;</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">            </span>transform: scale(0.9);</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">            </span>transition: transform 0.2s;</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">        </span>}</span></p>
-<p class="p2"><span class="s1"></span><br></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">        </span>.modal-overlay.active .modal {</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">            </span>transform: scale(1);</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">        </span>}</span></p>
-<p class="p2"><span class="s1"></span><br></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">        </span>.modal h3 {</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">            </span>margin: 0 0 16px 0;</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">            </span>font-size: 18px;</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">        </span>}</span></p>
-<p class="p2"><span class="s1"></span><br></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">        </span>.modal-btns {</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">            </span>display: flex;</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">            </span>gap: 12px;</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">            </span>margin-top: 20px;</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">        </span>}</span></p>
-<p class="p2"><span class="s1"></span><br></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">        </span>.modal-btn {</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">            </span>flex: 1;</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">            </span>padding: 12px;</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">            </span>border-radius: 12px;</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">            </span>border: none;</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">            </span>font-weight: 600;</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">            </span>font-size: 14px;</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">        </span>}</span></p>
-<p class="p2"><span class="s1"></span><br></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">        </span>.btn-cancel { background: #f2f2f7; color: var(--text-main); }</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">        </span>.btn-save { background: var(--primary); color: white; }</span></p>
-<p class="p2"><span class="s1"></span><br></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">    </span>&lt;/style&gt;</span></p>
-<p class="p1"><span class="s1">&lt;/head&gt;</span></p>
-<p class="p1"><span class="s1">&lt;body&gt;</span></p>
-<p class="p2"><span class="s1"></span><br></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">    </span>&lt;header&gt;</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">        </span>&lt;div class="date-display" id="headerDate"&gt;--月 --日&lt;/div&gt;</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">        </span>&lt;div class="budget-card"&gt;</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">            </span>&lt;div class="budget-info"&gt;</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">                </span>&lt;span class="budget-label"&gt;現在の残高 (今日)&lt;/span&gt;</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">                </span>&lt;h1 id="currentBalance"&gt;¥0&lt;/h1&gt;</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">            </span>&lt;/div&gt;</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">            </span>&lt;div class="status-badge" id="statusBadge"&gt;標準&lt;/div&gt;</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">        </span>&lt;/div&gt;</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">    </span>&lt;/header&gt;</span></p>
-<p class="p2"><span class="s1"></span><br></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">    </span>&lt;main&gt;</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">        </span>&lt;!-- 入力エリア --&gt;</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">        </span>&lt;div class="card"&gt;</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">            </span>&lt;div class="input-group"&gt;</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">                </span>&lt;label for="spendingInput"&gt;今日使った金額&lt;/label&gt;</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">                </span>&lt;input type="number" id="spendingInput" placeholder="0" inputmode="decimal"&gt;</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">            </span>&lt;/div&gt;</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">            </span>&lt;button class="btn-primary" onclick="saveTodaySpending()"&gt;決定&lt;/button&gt;</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">        </span>&lt;/div&gt;</span></p>
-<p class="p2"><span class="s1"></span><br></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">        </span>&lt;!-- 統計情報 --&gt;</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">        </span>&lt;div class="stats-grid"&gt;</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">            </span>&lt;div class="stat-item"&gt;</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">                </span>&lt;div class="stat-label"&gt;昨日の使用&lt;/div&gt;</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">                </span>&lt;div class="stat-value" id="yesterdaySpent"&gt;¥0&lt;/div&gt;</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">            </span>&lt;/div&gt;</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">            </span>&lt;div class="stat-item"&gt;</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">                </span>&lt;div class="stat-label"&gt;明日の予算(予測)&lt;/div&gt;</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">                </span>&lt;div class="stat-value" id="tomorrowBudget"&gt;¥0&lt;/div&gt;</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">            </span>&lt;/div&gt;</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">        </span>&lt;/div&gt;</span></p>
-<p class="p2"><span class="s1"></span><br></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">        </span>&lt;!-- 過去7日間のグラフ --&gt;</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">        </span>&lt;div class="card"&gt;</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">            </span>&lt;div class="stat-label"&gt;過去7日間の使用額&lt;/div&gt;</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">            </span>&lt;div class="graph-container" id="historyGraph"&gt;</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">                </span>&lt;!-- JSで描画 --&gt;</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">            </span>&lt;/div&gt;</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">        </span>&lt;/div&gt;</span></p>
-<p class="p2"><span class="s1"></span><br></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">        </span>&lt;!-- カレンダーエリア --&gt;</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">        </span>&lt;div class="calendar-section"&gt;</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">            </span>&lt;div class="section-title"&gt;</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">                </span>予算設定カレンダー</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">                </span>&lt;span style="font-size:12px; font-weight:normal; color:#8e8e93;"&gt;日付タップで編集&lt;/span&gt;</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">            </span>&lt;/div&gt;</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">            </span>&lt;div class="calendar-grid" id="calendarHeader"&gt;</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">                </span>&lt;div class="cal-day-header"&gt;日&lt;/div&gt;</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">                </span>&lt;div class="cal-day-header"&gt;月&lt;/div&gt;</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">                </span>&lt;div class="cal-day-header"&gt;火&lt;/div&gt;</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">                </span>&lt;div class="cal-day-header"&gt;水&lt;/div&gt;</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">                </span>&lt;div class="cal-day-header"&gt;木&lt;/div&gt;</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">                </span>&lt;div class="cal-day-header"&gt;金&lt;/div&gt;</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">                </span>&lt;div class="cal-day-header"&gt;土&lt;/div&gt;</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">            </span>&lt;/div&gt;</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">            </span>&lt;div class="calendar-grid" id="calendarGrid"&gt;</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">                </span>&lt;!-- JSで描画 --&gt;</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">            </span>&lt;/div&gt;</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">        </span>&lt;/div&gt;</span></p>
-<p class="p2"><span class="s1"></span><br></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">        </span>&lt;button class="btn-reset" onclick="resetMonth()"&gt;データをリセット（月初）&lt;/button&gt;</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">        </span>&lt;div style="height: 40px;"&gt;&lt;/div&gt;</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">    </span>&lt;/main&gt;</span></p>
-<p class="p2"><span class="s1"></span><br></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">    </span>&lt;!-- 予算設定用モーダル --&gt;</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">    </span>&lt;div class="modal-overlay" id="budgetModal"&gt;</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">        </span>&lt;div class="modal"&gt;</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">            </span>&lt;h3 id="modalTitle"&gt;--日の予算設定&lt;/h3&gt;</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">            </span>&lt;p style="font-size:13px; color:#8e8e93; margin-bottom:12px;"&gt;未入力はデフォルト(¥3000)&lt;/p&gt;</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">            </span>&lt;input type="number" id="modalBudgetInput" placeholder="3000" inputmode="decimal"&gt;</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">            </span>&lt;div class="modal-btns"&gt;</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">                </span>&lt;button class="modal-btn btn-cancel" onclick="closeModal()"&gt;キャンセル&lt;/button&gt;</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">                </span>&lt;button class="modal-btn btn-save" onclick="saveBudgetFromModal()"&gt;保存&lt;/button&gt;</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">            </span>&lt;/div&gt;</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">        </span>&lt;/div&gt;</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">    </span>&lt;/div&gt;</span></p>
-<p class="p2"><span class="s1"></span><br></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">    </span>&lt;script&gt;</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">        </span>/**</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">         </span>* アプリのロジック</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">         </span>* 1. 毎日の「基礎予算」はカレンダー設定またはデフォルト値</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">         </span>* 2. 今日の「有効予算」＝ 今日の基礎予算 + (昨日の残高 - 昨日の使用額)</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">         </span>* ※これを月初(1日)から累積計算して現在値を算出する</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">         </span>*/</span></p>
-<p class="p2"><span class="s1"></span><br></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">        </span>const STORAGE_KEY = 'money_app_v2';</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">        </span>const DEFAULT_BUDGET = 3000;</span></p>
-<p class="p2"><span class="s1"></span><br></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">        </span>// グローバルステート</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">        </span>let appData = {</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">            </span>budgets: {}, // "YYYY-MM-DD": number (特定の日の予算設定)</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">            </span>spending: {}, // "YYYY-MM-DD": number (その日の使用額)</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">            </span>lastUpdate: null</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">        </span>};</span></p>
-<p class="p2"><span class="s1"></span><br></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">        </span>let selectedDateForModal = null;</span></p>
-<p class="p2"><span class="s1"></span><br></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">        </span>// 初期化</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">        </span>window.addEventListener('DOMContentLoaded', () =&gt; {</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">            </span>loadData();</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">            </span>initApp();</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">        </span>});</span></p>
-<p class="p2"><span class="s1"></span><br></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">        </span>function loadData() {</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">            </span>const data = localStorage.getItem(STORAGE_KEY);</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">            </span>if (data) {</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">                </span>appData = JSON.parse(data);</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">            </span>}</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">        </span>}</span></p>
-<p class="p2"><span class="s1"></span><br></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">        </span>function saveData() {</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">            </span>localStorage.setItem(STORAGE_KEY, JSON.stringify(appData));</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">            </span>initApp(); // 画面再描画</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">        </span>}</span></p>
-<p class="p2"><span class="s1"></span><br></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">        </span>// 日付操作用ヘルパー</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">        </span>const today = new Date();</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">        </span>const formatDate = (date) =&gt; {</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">            </span>const d = new Date(date);</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">            </span>return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">        </span>};</span></p>
-<p class="p2"><span class="s1"></span><br></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">        </span>// メイン処理：データの計算と表示</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">        </span>function initApp() {</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">            </span>const todayStr = formatDate(today);</span></p>
-<p class="p2"><span class="s1"><span class="Apple-converted-space">            </span></span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">            </span>// 1. ヘッダー日付</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">            </span>const days = ['日','月','火','水','木','金','土'];</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">            </span>document.getElementById('headerDate').textContent =<span class="Apple-converted-space"> </span></span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">                </span>`${today.getMonth()+1}月${today.getDate()}日 (${days[today.getDay()]})`;</span></p>
-<p class="p2"><span class="s1"></span><br></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">            </span>// 2. 月初からの累積計算（繰り越し計算の核）</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">            </span>const firstDay = new Date(today.getFullYear(), today.getMonth(), 1);</span></p>
-<p class="p2"><span class="s1"><span class="Apple-converted-space">            </span></span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">            </span>let currentCarryOver = 0; // 繰り越し累積額</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">            </span>let yesterdaySpentVal = 0;</span></p>
-<p class="p2"><span class="s1"></span><br></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">            </span>// 1日から昨日までのループ</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">            </span>for (let d = 1; d &lt; today.getDate(); d++) {</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">                </span>const tempDate = new Date(today.getFullYear(), today.getMonth(), d);</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">                </span>const dStr = formatDate(tempDate);</span></p>
-<p class="p2"><span class="s1"><span class="Apple-converted-space">                </span></span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">                </span>// その日の設定予算</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">                </span>const dailyBaseBudget = (appData.budgets[dStr] !== undefined) ? appData.budgets[dStr] : DEFAULT_BUDGET;</span></p>
-<p class="p2"><span class="s1"><span class="Apple-converted-space">                </span></span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">                </span>// その日の使用額</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">                </span>// 【変更点】データ未入力(undefined)の場合は、予算と同額を使ったとみなして繰越を0にする</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">                </span>// これにより、リセット直後や途中開始時に「莫大な繰越金」が発生するのを防ぐ</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">                </span>let spent = dailyBaseBudget; // デフォルトは予算と同額（プラマイゼロ）</span></p>
-<p class="p2"><span class="s1"><span class="Apple-converted-space">                </span></span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">                </span>if (appData.spending[dStr] !== undefined) {</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">                    </span>spent = appData.spending[dStr];</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">                </span>}</span></p>
-<p class="p2"><span class="s1"></span><br></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">                </span>if (d === today.getDate() - 1) {</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">                    </span>yesterdaySpentVal = (appData.spending[dStr] !== undefined) ? appData.spending[dStr] : 0;</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">                </span>}</span></p>
-<p class="p2"><span class="s1"></span><br></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">                </span>// その日の残高 = (基礎予算 + 前日からの繰越) - 使用額</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">                </span>const balance = (dailyBaseBudget + currentCarryOver) - spent;</span></p>
-<p class="p2"><span class="s1"><span class="Apple-converted-space">                </span></span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">                </span>// 翌日への繰り越し</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">                </span>currentCarryOver = balance;</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">            </span>}</span></p>
-<p class="p2"><span class="s1"></span><br></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">            </span>// 3. 今日の状態計算</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">            </span>const todayBaseBudget = (appData.budgets[todayStr] !== undefined) ? appData.budgets[todayStr] : DEFAULT_BUDGET;</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">            </span>const todayAvailable = todayBaseBudget + currentCarryOver; // 今日の有効予算（繰越込み）</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">            </span>const todaySpent = appData.spending[todayStr] || 0;</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">            </span>const currentBalance = todayAvailable - todaySpent;</span></p>
-<p class="p2"><span class="s1"></span><br></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">            </span>// UI反映: 今日の残高</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">            </span>const balEl = document.getElementById('currentBalance');</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">            </span>balEl.textContent = `¥${currentBalance.toLocaleString()}`;</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">            </span>balEl.style.color = currentBalance &gt;= 0 ? 'var(--text-main)' : 'var(--danger)';</span></p>
-<p class="p2"><span class="s1"></span><br></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">            </span>// ステータスバッジ</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">            </span>const badge = document.getElementById('statusBadge');</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">            </span>if (currentBalance &gt;= todayBaseBudget) {</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">                </span>badge.textContent = "余裕あり";</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">                </span>badge.className = "status-badge status-positive";</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">            </span>} else if (currentBalance &gt;= 0) {</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">                </span>badge.textContent = "標準";</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">                </span>badge.className = "status-badge";</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">            </span>} else {</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">                </span>badge.textContent = "予算超過";</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">                </span>badge.className = "status-badge status-negative";</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">            </span>}</span></p>
-<p class="p2"><span class="s1"></span><br></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">            </span>// 入力欄に現在の入力値を入れる</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">            </span>document.getElementById('spendingInput').value = todaySpent &gt; 0 ? todaySpent : '';</span></p>
-<p class="p2"><span class="s1"></span><br></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">            </span>// 4. 下部情報</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">            </span>document.getElementById('yesterdaySpent').textContent = `¥${yesterdaySpentVal.toLocaleString()}`;</span></p>
-<p class="p2"><span class="s1"></span><br></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">            </span>// 明日の予測</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">            </span>const tomorrow = new Date(today);</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">            </span>tomorrow.setDate(today.getDate() + 1);</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">            </span>const tmrStr = formatDate(tomorrow);</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">            </span>const tmrBase = (appData.budgets[tmrStr] !== undefined) ? appData.budgets[tmrStr] : DEFAULT_BUDGET;</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">            </span>const tmrPred = tmrBase + currentBalance;</span></p>
-<p class="p2"><span class="s1"><span class="Apple-converted-space">            </span></span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">            </span>const tmrEl = document.getElementById('tomorrowBudget');</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">            </span>tmrEl.textContent = `¥${tmrPred.toLocaleString()}`;</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">            </span>tmrEl.style.color = tmrPred &gt;= 0 ? 'var(--text-main)' : 'var(--danger)';</span></p>
-<p class="p2"><span class="s1"></span><br></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">            </span>// 5. カレンダー描画</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">            </span>renderCalendar();</span></p>
-<p class="p2"><span class="s1"></span><br></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">            </span>// 6. グラフ描画</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">            </span>renderGraph();</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">        </span>}</span></p>
-<p class="p2"><span class="s1"></span><br></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">        </span>// 今日の支出保存</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">        </span>function saveTodaySpending() {</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">            </span>const val = document.getElementById('spendingInput').value;</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">            </span>const amount = val === '' ? 0 : parseInt(val);</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">            </span>const todayStr = formatDate(today);</span></p>
-<p class="p2"><span class="s1"><span class="Apple-converted-space">            </span></span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">            </span>appData.spending[todayStr] = amount;</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">            </span>saveData();</span></p>
-<p class="p2"><span class="s1"><span class="Apple-converted-space">            </span></span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">            </span>document.getElementById('spendingInput').blur();</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">            </span>alert('保存しました');</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">        </span>}</span></p>
-<p class="p2"><span class="s1"></span><br></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">        </span>// グラフ描画 (過去7日間)</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">        </span>function renderGraph() {</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">            </span>const container = document.getElementById('historyGraph');</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">            </span>container.innerHTML = '';</span></p>
-<p class="p2"><span class="s1"><span class="Apple-converted-space">            </span></span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">            </span>for (let i = 6; i &gt;= 0; i--) {</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">                </span>const d = new Date();</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">                </span>d.setDate(today.getDate() - i);</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">                </span>const dStr = formatDate(d);</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">                </span>const spent = appData.spending[dStr] || 0;</span></p>
-<p class="p2"><span class="s1"><span class="Apple-converted-space">                </span></span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">                </span>const max = 10000;</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">                </span>let height = (spent / max) * 100;</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">                </span>if (height &gt; 100) height = 100;</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">                </span>if (spent &gt; 0 &amp;&amp; height &lt; 5) height = 5;</span></p>
-<p class="p2"><span class="s1"></span><br></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">                </span>const isToday = i === 0;</span></p>
-<p class="p2"><span class="s1"></span><br></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">                </span>const group = document.createElement('div');</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">                </span>group.className = 'bar-group';</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">                </span>group.innerHTML = `</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">                    </span>&lt;div class="bar ${isToday ? 'today' : ''}" style="height: ${height}%"&gt;&lt;/div&gt;</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">                    </span>&lt;div class="bar-label"&gt;${d.getDate()}日&lt;/div&gt;</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">                </span>`;</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">                </span>container.appendChild(group);</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">            </span>}</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">        </span>}</span></p>
-<p class="p2"><span class="s1"></span><br></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">        </span>// カレンダー描画</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">        </span>function renderCalendar() {</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">            </span>const grid = document.getElementById('calendarGrid');</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">            </span>grid.innerHTML = '';</span></p>
-<p class="p2"><span class="s1"></span><br></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">            </span>const year = today.getFullYear();</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">            </span>const month = today.getMonth();</span></p>
-<p class="p2"><span class="s1"></span><br></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">            </span>const firstDayObj = new Date(year, month, 1);</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">            </span>const lastDayObj = new Date(year, month + 1, 0);</span></p>
-<p class="p2"><span class="s1"><span class="Apple-converted-space">            </span></span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">            </span>for (let i = 0; i &lt; firstDayObj.getDay(); i++) {</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">                </span>const emptyCell = document.createElement('div');</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">                </span>grid.appendChild(emptyCell);</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">            </span>}</span></p>
-<p class="p2"><span class="s1"></span><br></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">            </span>for (let d = 1; d &lt;= lastDayObj.getDate(); d++) {</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">                </span>const cellDate = new Date(year, month, d);</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">                </span>const dStr = formatDate(cellDate);</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">                </span>const isToday = (d === today.getDate());</span></p>
-<p class="p2"><span class="s1"><span class="Apple-converted-space">                </span></span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">                </span>const cell = document.createElement('div');</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">                </span>cell.className = `cal-day ${isToday ? 'today' : ''}`;</span></p>
-<p class="p2"><span class="s1"><span class="Apple-converted-space">                </span></span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">                </span>const setBudget = appData.budgets[dStr];</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">                </span>if (setBudget !== undefined) {</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">                    </span>cell.classList.add('has-custom-budget');</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">                </span>}</span></p>
-<p class="p2"><span class="s1"><span class="Apple-converted-space">                </span></span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">                </span>cell.innerHTML = `</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">                    </span>&lt;span&gt;${d}&lt;/span&gt;</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">                    </span>&lt;span class="cal-budget-val"&gt;</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">                        </span>${setBudget !== undefined ? (setBudget/1000).toFixed(1)+'k' : ''}</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">                    </span>&lt;/span&gt;</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">                </span>`;</span></p>
-<p class="p2"><span class="s1"></span><br></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">                </span>cell.onclick = () =&gt; openBudgetModal(dStr, d);</span></p>
-<p class="p2"><span class="s1"></span><br></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">                </span>grid.appendChild(cell);</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">            </span>}</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">        </span>}</span></p>
-<p class="p2"><span class="s1"></span><br></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">        </span>// モーダル操作</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">        </span>const modal = document.getElementById('budgetModal');</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">        </span>const modalInput = document.getElementById('modalBudgetInput');</span></p>
-<p class="p2"><span class="s1"></span><br></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">        </span>function openBudgetModal(dateStr, dayNum) {</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">            </span>selectedDateForModal = dateStr;</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">            </span>document.getElementById('modalTitle').textContent = `${today.getMonth()+1}月${dayNum}日の予算`;</span></p>
-<p class="p2"><span class="s1"><span class="Apple-converted-space">            </span></span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">            </span>const currentSet = appData.budgets[dateStr];</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">            </span>modalInput.value = currentSet !== undefined ? currentSet : '';</span></p>
-<p class="p2"><span class="s1"><span class="Apple-converted-space">            </span></span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">            </span>modal.classList.add('active');</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">            </span>modalInput.focus();</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">        </span>}</span></p>
-<p class="p2"><span class="s1"></span><br></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">        </span>function closeModal() {</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">            </span>modal.classList.remove('active');</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">            </span>modalInput.blur();</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">        </span>}</span></p>
-<p class="p2"><span class="s1"></span><br></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">        </span>function saveBudgetFromModal() {</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">            </span>const val = modalInput.value;</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">            </span>if (val === '') {</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">                </span>delete appData.budgets[selectedDateForModal];</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">            </span>} else {</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">                </span>appData.budgets[selectedDateForModal] = parseInt(val);</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">            </span>}</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">            </span>saveData();</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">            </span>closeModal();</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">        </span>}</span></p>
-<p class="p2"><span class="s1"></span><br></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">        </span>// リセット機能（修正版）</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">        </span>function resetMonth() {</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">            </span>if(window.confirm("【注意】\n今月のデータを全て削除してリセットしますか？\n入力内容はすべて消去されます。")) {</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">                </span>// データを空にする</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">                </span>appData = {</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">                    </span>budgets: {},</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">                    </span>spending: {},</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">                    </span>lastUpdate: new Date().toISOString()</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">                </span>};</span></p>
-<p class="p2"><span class="s1"><span class="Apple-converted-space">                </span></span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">                </span>// 保存</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">                </span>localStorage.setItem(STORAGE_KEY, JSON.stringify(appData));</span></p>
-<p class="p2"><span class="s1"><span class="Apple-converted-space">                </span></span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">                </span>// 確実に画面をリフレッシュするためにリロード</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">                </span>alert("リセットしました。画面を更新します。");</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">                </span>location.reload();</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">            </span>}</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">        </span>}</span></p>
-<p class="p2"><span class="s1"></span><br></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">    </span>&lt;/script&gt;</span></p>
-<p class="p1"><span class="s1">&lt;/body&gt;</span></p>
-<p class="p1"><span class="s1">&lt;/html&gt;</span></p>
+
+    <header>
+        <div class="date-display" id="headerDate">--月 --日</div>
+        <div class="budget-card">
+            <div class="budget-info">
+                <span class="budget-label">現在の残高 (今日)</span>
+                <h1 id="currentBalance">¥0</h1>
+            </div>
+            <div class="status-badge" id="statusBadge">標準</div>
+        </div>
+    </header>
+
+    <main>
+        <!-- 入力エリア -->
+        <div class="card">
+            <div class="input-group">
+                <label for="spendingInput">今日使った金額</label>
+                <input type="number" id="spendingInput" placeholder="0" inputmode="decimal">
+            </div>
+            <button class="btn-primary" onclick="saveTodaySpending()">決定</button>
+        </div>
+
+        <!-- 統計情報 -->
+        <div class="stats-grid">
+            <div class="stat-item">
+                <div class="stat-label">昨日の使用</div>
+                <div class="stat-value" id="yesterdaySpent">¥0</div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-label">明日の予算(予測)</div>
+                <div class="stat-value" id="tomorrowBudget">¥0</div>
+            </div>
+        </div>
+
+        <!-- 過去7日間のグラフ -->
+        <div class="card">
+            <div class="stat-label">過去7日間の使用額</div>
+            <div class="graph-container" id="historyGraph">
+                <!-- JSで描画 -->
+            </div>
+        </div>
+
+        <!-- カレンダーエリア -->
+        <div class="calendar-section">
+            <div class="section-title">
+                予算設定カレンダー
+                <span style="font-size:12px; font-weight:normal; color:#8e8e93;">日付タップで編集</span>
+            </div>
+            <div class="calendar-grid" id="calendarHeader">
+                <div class="cal-day-header">日</div>
+                <div class="cal-day-header">月</div>
+                <div class="cal-day-header">火</div>
+                <div class="cal-day-header">水</div>
+                <div class="cal-day-header">木</div>
+                <div class="cal-day-header">金</div>
+                <div class="cal-day-header">土</div>
+            </div>
+            <div class="calendar-grid" id="calendarGrid">
+                <!-- JSで描画 -->
+            </div>
+        </div>
+
+        <button class="btn-reset" onclick="resetMonth()">データをリセット（月初）</button>
+        <div style="height: 40px;"></div>
+    </main>
+
+    <!-- 予算設定用モーダル -->
+    <div class="modal-overlay" id="budgetModal">
+        <div class="modal">
+            <h3 id="modalTitle">--日の予算設定</h3>
+            <p style="font-size:13px; color:#8e8e93; margin-bottom:12px;">未入力はデフォルト(¥3000)</p>
+            <input type="number" id="modalBudgetInput" placeholder="3000" inputmode="decimal">
+            <div class="modal-btns">
+                <button class="modal-btn btn-cancel" onclick="closeModal()">キャンセル</button>
+                <button class="modal-btn btn-save" onclick="saveBudgetFromModal()">保存</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        /**
+         * アプリのロジック
+         * 1. 毎日の「基礎予算」はカレンダー設定またはデフォルト値
+         * 2. 今日の「有効予算」＝ 今日の基礎予算 + (昨日の残高 - 昨日の使用額)
+         * ※これを月初(1日)から累積計算して現在値を算出する
+         */
+
+        const STORAGE_KEY = 'money_app_v2';
+        const DEFAULT_BUDGET = 3000;
+
+        // グローバルステート
+        let appData = {
+            budgets: {}, // "YYYY-MM-DD": number (特定の日の予算設定)
+            spending: {}, // "YYYY-MM-DD": number (その日の使用額)
+            lastUpdate: null
+        };
+
+        let selectedDateForModal = null;
+
+        // 初期化
+        window.addEventListener('DOMContentLoaded', () => {
+            loadData();
+            initApp();
+        });
+
+        function loadData() {
+            const data = localStorage.getItem(STORAGE_KEY);
+            if (data) {
+                appData = JSON.parse(data);
+            }
+        }
+
+        function saveData() {
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(appData));
+            initApp(); // 画面再描画
+        }
+
+        // 日付操作用ヘルパー
+        const today = new Date();
+        const formatDate = (date) => {
+            const d = new Date(date);
+            return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+        };
+
+        // メイン処理：データの計算と表示
+        function initApp() {
+            const todayStr = formatDate(today);
+            
+            // 1. ヘッダー日付
+            const days = ['日','月','火','水','木','金','土'];
+            document.getElementById('headerDate').textContent = 
+                `${today.getMonth()+1}月${today.getDate()}日 (${days[today.getDay()]})`;
+
+            // 2. 月初からの累積計算（繰り越し計算の核）
+            const firstDay = new Date(today.getFullYear(), today.getMonth(), 1);
+            
+            let currentCarryOver = 0; // 繰り越し累積額
+            let yesterdaySpentVal = 0;
+
+            // 1日から昨日までのループ
+            for (let d = 1; d < today.getDate(); d++) {
+                const tempDate = new Date(today.getFullYear(), today.getMonth(), d);
+                const dStr = formatDate(tempDate);
+                
+                // その日の設定予算
+                const dailyBaseBudget = (appData.budgets[dStr] !== undefined) ? appData.budgets[dStr] : DEFAULT_BUDGET;
+                
+                // その日の使用額
+                // 【変更点】データ未入力(undefined)の場合は、予算と同額を使ったとみなして繰越を0にする
+                // これにより、リセット直後や途中開始時に「莫大な繰越金」が発生するのを防ぐ
+                let spent = dailyBaseBudget; // デフォルトは予算と同額（プラマイゼロ）
+                
+                if (appData.spending[dStr] !== undefined) {
+                    spent = appData.spending[dStr];
+                }
+
+                if (d === today.getDate() - 1) {
+                    yesterdaySpentVal = (appData.spending[dStr] !== undefined) ? appData.spending[dStr] : 0;
+                }
+
+                // その日の残高 = (基礎予算 + 前日からの繰越) - 使用額
+                const balance = (dailyBaseBudget + currentCarryOver) - spent;
+                
+                // 翌日への繰り越し
+                currentCarryOver = balance;
+            }
+
+            // 3. 今日の状態計算
+            const todayBaseBudget = (appData.budgets[todayStr] !== undefined) ? appData.budgets[todayStr] : DEFAULT_BUDGET;
+            const todayAvailable = todayBaseBudget + currentCarryOver; // 今日の有効予算（繰越込み）
+            const todaySpent = appData.spending[todayStr] || 0;
+            const currentBalance = todayAvailable - todaySpent;
+
+            // UI反映: 今日の残高
+            const balEl = document.getElementById('currentBalance');
+            balEl.textContent = `¥${currentBalance.toLocaleString()}`;
+            balEl.style.color = currentBalance >= 0 ? 'var(--text-main)' : 'var(--danger)';
+
+            // ステータスバッジ
+            const badge = document.getElementById('statusBadge');
+            if (currentBalance >= todayBaseBudget) {
+                badge.textContent = "余裕あり";
+                badge.className = "status-badge status-positive";
+            } else if (currentBalance >= 0) {
+                badge.textContent = "標準";
+                badge.className = "status-badge";
+            } else {
+                badge.textContent = "予算超過";
+                badge.className = "status-badge status-negative";
+            }
+
+            // 入力欄に現在の入力値を入れる
+            document.getElementById('spendingInput').value = todaySpent > 0 ? todaySpent : '';
+
+            // 4. 下部情報
+            document.getElementById('yesterdaySpent').textContent = `¥${yesterdaySpentVal.toLocaleString()}`;
+
+            // 明日の予測
+            const tomorrow = new Date(today);
+            tomorrow.setDate(today.getDate() + 1);
+            const tmrStr = formatDate(tomorrow);
+            const tmrBase = (appData.budgets[tmrStr] !== undefined) ? appData.budgets[tmrStr] : DEFAULT_BUDGET;
+            const tmrPred = tmrBase + currentBalance;
+            
+            const tmrEl = document.getElementById('tomorrowBudget');
+            tmrEl.textContent = `¥${tmrPred.toLocaleString()}`;
+            tmrEl.style.color = tmrPred >= 0 ? 'var(--text-main)' : 'var(--danger)';
+
+            // 5. カレンダー描画
+            renderCalendar();
+
+            // 6. グラフ描画
+            renderGraph();
+        }
+
+        // 今日の支出保存
+        function saveTodaySpending() {
+            const val = document.getElementById('spendingInput').value;
+            const amount = val === '' ? 0 : parseInt(val);
+            const todayStr = formatDate(today);
+            
+            appData.spending[todayStr] = amount;
+            saveData();
+            
+            document.getElementById('spendingInput').blur();
+            alert('保存しました');
+        }
+
+        // グラフ描画 (過去7日間)
+        function renderGraph() {
+            const container = document.getElementById('historyGraph');
+            container.innerHTML = '';
+            
+            for (let i = 6; i >= 0; i--) {
+                const d = new Date();
+                d.setDate(today.getDate() - i);
+                const dStr = formatDate(d);
+                const spent = appData.spending[dStr] || 0;
+                
+                const max = 10000;
+                let height = (spent / max) * 100;
+                if (height > 100) height = 100;
+                if (spent > 0 && height < 5) height = 5;
+
+                const isToday = i === 0;
+
+                const group = document.createElement('div');
+                group.className = 'bar-group';
+                group.innerHTML = `
+                    <div class="bar ${isToday ? 'today' : ''}" style="height: ${height}%"></div>
+                    <div class="bar-label">${d.getDate()}日</div>
+                `;
+                container.appendChild(group);
+            }
+        }
+
+        // カレンダー描画
+        function renderCalendar() {
+            const grid = document.getElementById('calendarGrid');
+            grid.innerHTML = '';
+
+            const year = today.getFullYear();
+            const month = today.getMonth();
+
+            const firstDayObj = new Date(year, month, 1);
+            const lastDayObj = new Date(year, month + 1, 0);
+            
+            for (let i = 0; i < firstDayObj.getDay(); i++) {
+                const emptyCell = document.createElement('div');
+                grid.appendChild(emptyCell);
+            }
+
+            for (let d = 1; d <= lastDayObj.getDate(); d++) {
+                const cellDate = new Date(year, month, d);
+                const dStr = formatDate(cellDate);
+                const isToday = (d === today.getDate());
+                
+                const cell = document.createElement('div');
+                cell.className = `cal-day ${isToday ? 'today' : ''}`;
+                
+                const setBudget = appData.budgets[dStr];
+                if (setBudget !== undefined) {
+                    cell.classList.add('has-custom-budget');
+                }
+                
+                cell.innerHTML = `
+                    <span>${d}</span>
+                    <span class="cal-budget-val">
+                        ${setBudget !== undefined ? (setBudget/1000).toFixed(1)+'k' : ''}
+                    </span>
+                `;
+
+                cell.onclick = () => openBudgetModal(dStr, d);
+
+                grid.appendChild(cell);
+            }
+        }
+
+        // モーダル操作
+        const modal = document.getElementById('budgetModal');
+        const modalInput = document.getElementById('modalBudgetInput');
+
+        function openBudgetModal(dateStr, dayNum) {
+            selectedDateForModal = dateStr;
+            document.getElementById('modalTitle').textContent = `${today.getMonth()+1}月${dayNum}日の予算`;
+            
+            const currentSet = appData.budgets[dateStr];
+            modalInput.value = currentSet !== undefined ? currentSet : '';
+            
+            modal.classList.add('active');
+            modalInput.focus();
+        }
+
+        function closeModal() {
+            modal.classList.remove('active');
+            modalInput.blur();
+        }
+
+        function saveBudgetFromModal() {
+            const val = modalInput.value;
+            if (val === '') {
+                delete appData.budgets[selectedDateForModal];
+            } else {
+                appData.budgets[selectedDateForModal] = parseInt(val);
+            }
+            saveData();
+            closeModal();
+        }
+
+        // リセット機能（修正版）
+        function resetMonth() {
+            if(window.confirm("【注意】\n今月のデータを全て削除してリセットしますか？\n入力内容はすべて消去されます。")) {
+                // データを空にする
+                appData = {
+                    budgets: {},
+                    spending: {},
+                    lastUpdate: new Date().toISOString()
+                };
+                
+                // 保存
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(appData));
+                
+                // 確実に画面をリフレッシュするためにリロード
+                alert("リセットしました。画面を更新します。");
+                location.reload();
+            }
+        }
+
+    </script>
 </body>
 </html>
